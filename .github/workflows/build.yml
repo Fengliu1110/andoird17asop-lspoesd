@@ -2,32 +2,41 @@ name: Build APK
 
 on:
   push:
+    branches: [ "main", "master" ]
   workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
+    - name: Checkout code
+      uses: actions/checkout@v4
 
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
+    - name: Set up JDK 17
+      uses: actions/setup-java@v4
+      with:
+        java-version: '17'
+        distribution: 'temurin'
 
-      - uses: android-actions/setup-android@v3
+    # 使用这个 action 自动配置好最新的 Android SDK 环境，跳过手动 sdkmanager
+    - name: Setup Android SDK
+      uses: android-actions/setup-android@v3
 
-      - name: Install SDK packages
-        run: sdkmanager "platforms;android-34" "build-tools;34.0.0"
+    # 自动生成缺失的 gradlew 和 wrapper 文件
+    - name: Generate Gradle Wrapper
+      run: gradle wrapper --gradle-version 8.5
 
-      - uses: gradle/actions/setup-gradle@v3
-        with:
-          gradle-version: '8.5'
+    - name: Grant execute permission for gradlew
+      run: chmod +x gradlew
 
-      - name: Build release
-        run: gradle assembleRelease --no-daemon --stacktrace
+    # 编译 Debug 版本，不需要签名，成功率最高
+    - name: Build Debug APK
+      run: ./gradlew assembleDebug --no-daemon --stacktrace
 
-      - uses: actions/upload-artifact@v4
-        with:
-          name: StackedRecents-apk
-          path: app/build/outputs/apk/release/*.apk
+    - name: Upload APK
+      uses: actions/upload-artifact@v4
+      with:
+        name: StackedRecents-apk
+        # 注意这里下载的是 debug 包
+        path: app/build/outputs/apk/debug/*.apk
