@@ -1,2 +1,17 @@
+pluginManagement {
+    repositories {
+        google() // 必须有这个，才能下载到 com.android.application
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+        maven { url 'https://api.xposed.info/' } // 加上这个，方便下载 Xposed 依赖
+    }
+}
 rootProject.name = "StackedRecents"
 include ':app'
