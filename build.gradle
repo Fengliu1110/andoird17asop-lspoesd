@@ -1,12 +1,5 @@
-buildscript {
-    repositories {
-        google()
-        mavenCentral()
-        maven { url 'https://api.xposed.info/' }
-    }
-    dependencies {
-        classpath 'com.android.tools.build:gradle:8.1.4'
-    }
+plugins {
+    id 'com.android.application' version '8.1.4' apply false
 }
 
 allprojects {
