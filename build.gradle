@@ -16,7 +16,3 @@ allprojects {
         maven { url 'https://api.xposed.info/' }
     }
 }
-
-tasks.register('clean', Delete) {
-    delete rootProject.buildDir
-}
